@@ -1,0 +1,75 @@
+/* 全局样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 移动端适配 */
+html {
+  font-size: 16px;
+}
+
+/* 安全区域适配 */
+body {
+  padding-top: constant(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 禁止选中文本 */
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 扫码页面样式 */
+.scan-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.scan-header {
+  padding: 16px;
+  background: #1989fa;
+  color: #fff;
+}
+
+.scan-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* 离线状态提示 */
+.offline-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #ff976a;
+  color: #fff;
+  text-align: center;
+  padding: 4px;
+  font-size: 12px;
+  z-index: 9999;
+}
+
+/* 修复 Toast 背景色问题 */
+.van-toast {
+  color: #fff !important;
+  background: rgba(0, 0, 0, 0.7) !important;
+}
+.van-toast--text {
+  background: rgba(0, 0, 0, 0.7) !important;
+}

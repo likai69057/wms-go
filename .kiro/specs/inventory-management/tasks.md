@@ -1,0 +1,376 @@
+# 实现计划：库存管理模块
+
+## 概述
+
+基于需求和设计文档，实现库存管理模块的后端API、PC前端和PDA前端功能。
+
+## 任务列表
+
+- [x] 1. 创建数据模型和数据库迁移
+  - [x] 1.1 创建箱码追溯记录模型 (BoxCodeTrace)
+    - 在 `backend/internal/model/` 下创建 `box_code_trace.go`
+    - 定义追溯类型常量和模型结构
+    - _需求: 7.1, 7.2, 7.3_
+  - [x] 1.2 创建报损单模型 (ScrapOrder, ScrapOrderItem)
+    - 在 `backend/internal/model/` 下创建 `scrap_order.go`
+    - 定义报损原因常量、状态常量和模型结构
+    - _需求: 6.1, 6.2, 6.3_
+  - [x] 1.3 创建调拨单模型 (TransferOrder, TransferOrderItem)
+    - 在 `backend/internal/model/` 下创建 `transfer_order.go`
+    - 定义状态常量和模型结构
+    - _需求: 9.1, 9.2_
+  - [x] 1.4 创建冻结记录和质量变更记录模型
+    - 在 `backend/internal/model/` 下创建 `freeze_record.go` 和 `quality_change_record.go`
+    - _需求: 2.8, 4.7_
+  - [x] 1.5 更新数据库自动迁移
+    - 在 `backend/internal/database/` 中添加新模型的自动迁移
+    - _需求: 全部_
+
+- [x] 2. 实现 Repository 层
+  - [x] 2.1 创建 BoxCodeTraceRepository
+    - 实现 Create、FindByCode、FindByBatch 方法
+    - _需求: 7.1, 7.5_
+  - [x] 2.2 创建 ScrapOrderRepository
+    - 实现 Create、FindByID、List、AddItem、Confirm 方法
+    - _需求: 6.1, 6.2, 6.6, 6.8_
+  - [x] 2.3 创建 TransferOrderRepository
+    - 实现 Create、FindByID、List、AddItem、Confirm 方法
+    - _需求: 9.1, 9.2, 9.5, 9.6_
+  - [x] 2.4 创建 FreezeRecordRepository 和 QualityChangeRecordRepository
+    - 实现 Create、FindByBoxCode 方法
+    - _需求: 2.8, 4.7_
+  - [x] 2.5 扩展 BoxCodeRepository
+    - 添加 QueryStock、GetExpiryWarning、GetExpiredList 方法
+    - 添加 UpdateFrozenStatus、UpdateQualityStatus 方法
+    - 添加 SplitBoxCode 方法
+    - _需求: 1.1-1.8, 2.1, 2.6, 3.1, 3.2, 4.2, 5.1-5.9_
+
+- [x] 3. 实现 Service 层 - 库存查询与操作
+  - [x] 3.1 创建 InventoryService
+    - 实现 QueryStock 方法（多维度查询）
+    - 实现 GetBoxCodeDetail 方法
+    - _需求: 1.1-1.8_
+  - [x] 3.2 实现效期管理功能
+    - 实现 GetExpiryWarning 方法（临期查询）
+    - 实现 GetExpiredList 方法（过期查询）
+    - _需求: 3.1, 3.2, 3.6_
+  - [x] 3.3 实现冻结/解冻功能
+    - 实现 FreezeBoxCodes 方法（支持批量）
+    - 实现 UnfreezeBoxCodes 方法（支持批量）
+    - 记录冻结历史和追溯记录
+    - _需求: 2.1-2.8_
+  - [ ]* 3.4 编写冻结/解冻属性测试
+    - **Property 9: 冻结/解冻操作属性**
+    - **验证: 需求 2.1, 2.6**
+  - [x] 3.5 实现质量状态管理功能
+    - 实现 UpdateQualityStatus 方法（支持批量）
+    - 记录质量变更历史和追溯记录
+    - _需求: 4.1-4.7_
+  - [ ]* 3.6 编写质量状态属性测试
+    - **Property 10: 质量状态有效性属性**
+    - **验证: 需求 4.1**
+  - [x] 3.7 实现拆箱功能
+    - 实现 SplitBoxCode 方法
+    - 生成新箱码（继承属性，新流水号）
+    - 更新原箱码数量和状态
+    - 记录追溯记录
+    - _需求: 5.1-5.9_
+  - [ ]* 3.8 编写拆箱属性测试
+    - **Property 2: 拆箱数量守恒属性**
+    - **Property 3: 拆箱属性继承属性**
+    - **验证: 需求 5.3, 5.4, 5.8**
+
+- [x] 4. 检查点 - 确保所有测试通过
+  - 运行所有单元测试和属性测试
+  - 如有问题请询问用户
+
+- [x] 5. 实现 Service 层 - 报损管理
+  - [x] 5.1 创建 ScrapService
+    - 实现 CreateScrapOrder 方法
+    - 实现 AddScrapItem 方法
+    - _需求: 6.1, 6.2, 6.3, 6.5_
+  - [x] 5.2 实现报损确认功能
+    - 实现 ConfirmScrap 方法
+    - 更新箱码状态为已报损
+    - 记录追溯记录
+    - _需求: 6.6, 6.7_
+  - [ ]* 5.3 编写报损属性测试
+    - **Property 4: 报损后状态属性**
+    - **验证: 需求 6.6**
+  - [x] 5.4 实现报损查询功能
+    - 实现 ListScrapOrders 方法
+    - 支持日期范围、报损原因筛选
+    - _需求: 6.8, 6.9_
+
+- [x] 6. 实现 Service 层 - 调拨管理
+  - [x] 6.1 创建 TransferService
+    - 实现 CreateTransferOrder 方法
+    - 实现 AddTransferItem 方法
+    - _需求: 9.1, 9.2, 9.3_
+  - [x] 6.2 实现调拨确认功能
+    - 实现 ConfirmTransfer 方法
+    - 更新箱码库位信息
+    - 记录追溯记录
+    - _需求: 9.5, 9.7_
+  - [ ]* 6.3 编写调拨属性测试
+    - **Property 5: 调拨后库位属性**
+    - **验证: 需求 9.5**
+  - [x] 6.4 实现调拨查询功能
+    - 实现 ListTransferOrders 方法
+    - _需求: 9.6_
+
+- [x] 7. 实现 Service 层 - 箱码追溯
+  - [x] 7.1 创建 BoxCodeTraceService
+    - 实现 GetTraceByCode 方法
+    - 实现 GetTraceByBatch 方法
+    - 实现 RecordTrace 方法
+    - _需求: 7.1, 7.2, 7.3, 7.5_
+  - [ ]* 7.2 编写追溯完整性属性测试
+    - **Property 6: 追溯完整性属性**
+    - **验证: 需求 2.8, 4.7, 5.6, 7.2, 9.7**
+
+- [x] 8. 实现 Service 层 - 库存预警
+  - [x] 8.1 创建 WarningService
+    - 实现 GetStockWarning 方法
+    - 实现 SetSafetyStock 方法
+    - 实现 GetWarningStats 方法
+    - _需求: 8.1-8.6_
+  - [ ]* 8.2 编写库存预警属性测试
+    - **Property 7: 库存预警准确性属性**
+    - **验证: 需求 8.3, 8.4**
+
+- [x] 9. 检查点 - 确保所有 Service 层测试通过
+  - 运行所有单元测试和属性测试
+  - 如有问题请询问用户
+
+- [x] 10. 实现 Handler 层 - PC端 API
+  - [x] 10.1 创建 InventoryHandler
+    - 实现库存查询 API (GET /api/v1/inventory/stock)
+    - 实现箱码详情 API (GET /api/v1/inventory/box/:code)
+    - _需求: 1.1-1.8_
+  - [x] 10.2 实现效期管理 API
+    - 实现临期查询 API (GET /api/v1/inventory/expiry/warning)
+    - 实现过期查询 API (GET /api/v1/inventory/expiry/expired)
+    - _需求: 3.1, 3.2, 3.6_
+  - [x] 10.3 实现冻结/解冻 API
+    - 实现冻结 API (POST /api/v1/inventory/freeze)
+    - 实现解冻 API (POST /api/v1/inventory/unfreeze)
+    - _需求: 2.1-2.8_
+  - [x] 10.4 实现质量状态 API
+    - 实现质量状态修改 API (POST /api/v1/inventory/quality-status)
+    - _需求: 4.1-4.7_
+  - [x] 10.5 实现拆箱 API
+    - 实现拆箱 API (POST /api/v1/inventory/split)
+    - _需求: 5.1-5.9_
+  - [x] 10.6 实现报损管理 API
+    - 实现创建报损单 API (POST /api/v1/inventory/scrap)
+    - 实现添加报损明细 API (POST /api/v1/inventory/scrap/:id/item)
+    - 实现确认报损 API (POST /api/v1/inventory/scrap/:id/confirm)
+    - 实现查询报损单 API (GET /api/v1/inventory/scrap)
+    - _需求: 6.1-6.9_
+  - [x] 10.7 实现调拨管理 API
+    - 实现创建调拨单 API (POST /api/v1/inventory/transfer)
+    - 实现添加调拨明细 API (POST /api/v1/inventory/transfer/:id/item)
+    - 实现确认调拨 API (POST /api/v1/inventory/transfer/:id/confirm)
+    - 实现查询调拨单 API (GET /api/v1/inventory/transfer)
+    - _需求: 9.1-9.7_
+  - [x] 10.8 实现箱码追溯 API
+    - 实现按箱码查询追溯 API (GET /api/v1/inventory/trace/:code)
+    - 实现按批次查询追溯 API (GET /api/v1/inventory/trace/batch/:batchNo)
+    - _需求: 7.1-7.5_
+  - [x] 10.9 实现库存预警 API
+    - 实现预警列表 API (GET /api/v1/inventory/warning)
+    - 实现预警统计 API (GET /api/v1/inventory/warning/stats)
+    - 实现设置安全库存 API (POST /api/v1/inventory/warning/safety)
+    - _需求: 8.1-8.6_
+  - [x] 10.10 注册路由
+    - 在 `backend/internal/router/` 中注册所有库存管理路由
+    - _需求: 全部_
+
+- [x] 11. 实现 Handler 层 - PDA端 API
+  - [x] 11.1 扩展 PDAHandler
+    - 实现扫码查询箱码 API (GET /api/v1/pda/inventory/box/:code)
+    - 实现扫码拆箱 API (POST /api/v1/pda/inventory/split)
+    - 实现扫码修改质量状态 API (POST /api/v1/pda/inventory/quality-status)
+    - 实现扫码冻结/解冻 API (POST /api/v1/pda/inventory/freeze, unfreeze)
+    - 实现扫码报损 API (POST /api/v1/pda/inventory/scrap)
+    - 实现扫码调拨 API (POST /api/v1/pda/inventory/transfer)
+    - 实现扫码查询追溯 API (GET /api/v1/pda/inventory/trace/:code)
+    - _需求: 10.1-10.8_
+  - [x] 11.2 注册 PDA 路由
+    - 在 `backend/internal/router/` 中注册 PDA 库存管理路由
+    - _需求: 10.1-10.8_
+
+- [x] 12. 检查点 - 确保后端 API 测试通过
+  - 运行所有单元测试和属性测试
+  - 如有问题请询问用户
+
+
+- [x] 13. 实现 PC 前端 - 库存查询页面
+  - [x] 13.1 创建库存查询页面
+    - 在 `frontend-pc/src/views/inventory/` 下创建 `stock/index.vue`
+    - 实现多维度筛选表单（成品、仓库、库位、批次、质量状态、箱码状态）
+    - 实现库存列表展示（按成品汇总）
+    - 实现库存汇总信息展示
+    - _需求: 1.1-1.6_
+  - [x] 13.2 实现箱码明细弹窗
+    - 实现查看库位下箱码明细列表
+    - 实现箱码详情查看
+    - _需求: 1.7, 1.8_
+  - [x] 13.3 实现库存导出功能
+    - 实现导出库存数据为Excel
+    - _需求: 1.9_
+
+- [x] 14. 实现 PC 前端 - 效期管理页面
+  - [x] 14.1 创建效期预警页面
+    - 在 `frontend-pc/src/views/inventory/` 下创建 `expiry/index.vue`
+    - 实现临期成品列表展示
+    - 实现已过期成品列表展示
+    - 实现按天数范围筛选
+    - _需求: 3.1, 3.2, 3.6_
+  - [x] 14.2 实现效期报表导出
+    - 实现导出临期/过期成品报表
+    - _需求: 3.7_
+
+- [x] 15. 实现 PC 前端 - 冻结/解冻功能
+  - [x] 15.1 在库存查询页面添加冻结/解冻操作
+    - 实现单个箱码冻结/解冻
+    - 实现批量冻结/解冻
+    - 实现冻结原因输入弹窗
+    - _需求: 2.1-2.7_
+  - [x] 15.2 实现冻结记录查看
+    - 实现查看箱码的冻结/解冻历史
+    - _需求: 2.8_
+
+- [x] 16. 实现 PC 前端 - 质量状态管理
+  - [x] 16.1 在库存查询页面添加质量状态修改操作
+    - 实现单个箱码质量状态修改
+    - 实现批量质量状态修改
+    - 实现质量状态选择和原因输入弹窗
+    - _需求: 4.1-4.3, 4.6_
+  - [x] 16.2 实现质量变更记录查看
+    - 实现查看箱码的质量状态变更历史
+    - _需求: 4.7_
+
+- [x] 17. 实现 PC 前端 - 拆箱管理
+  - [x] 17.1 在库存查询页面添加拆箱操作
+    - 实现选择箱码进行拆箱
+    - 实现拆出数量输入
+    - 实现拆箱结果展示（新箱码、剩余数量）
+    - _需求: 5.1-5.5_
+
+- [x] 18. 实现 PC 前端 - 报损管理页面
+  - [x] 18.1 创建报损管理页面
+    - 在 `frontend-pc/src/views/inventory/` 下创建 `scrap/index.vue`
+    - 实现报损单列表展示
+    - 实现按日期范围、报损原因筛选
+    - _需求: 6.8, 6.9_
+  - [x] 18.2 实现创建报损单功能
+    - 实现创建报损单弹窗
+    - 实现添加报损明细（选择箱码、报损原因、备注）
+    - 实现确认报损
+    - _需求: 6.1-6.6_
+  - [x] 18.3 实现报损报表导出
+    - 实现导出报损报表
+    - _需求: 6.10_
+
+- [x] 19. 实现 PC 前端 - 调拨管理页面
+  - [x] 19.1 创建调拨管理页面
+    - 在 `frontend-pc/src/views/inventory/` 下创建 `transfer/index.vue`
+    - 实现调拨单列表展示
+    - _需求: 9.6_
+  - [x] 19.2 实现创建调拨单功能
+    - 实现创建调拨单弹窗（选择源库位、目标库位）
+    - 实现添加调拨明细（选择箱码）
+    - 实现确认调拨
+    - _需求: 9.1-9.5_
+
+- [x] 20. 实现 PC 前端 - 箱码追溯页面
+  - [x] 20.1 创建箱码追溯页面
+    - 在 `frontend-pc/src/views/inventory/` 下创建 `trace/index.vue`
+    - 实现按箱码查询追溯
+    - 实现按批次查询追溯
+    - 实现流转时间线展示
+    - _需求: 7.1-7.5_
+  - [x] 20.2 实现追溯报告导出
+    - 实现导出追溯报告
+    - _需求: 7.6_
+
+- [x] 21. 实现 PC 前端 - 库存预警页面
+  - [x] 21.1 创建库存预警页面
+    - 在 `frontend-pc/src/views/inventory/` 下创建 `warning/index.vue`
+    - 实现低库存预警列表
+    - 实现高库存预警列表
+    - 实现预警统计展示
+    - _需求: 8.3-8.6_
+  - [x] 21.2 实现安全库存设置
+    - 实现设置成品安全库存上下限
+    - _需求: 8.1, 8.2_
+  - [x] 21.3 实现预警报表导出
+    - 实现导出预警报表
+    - _需求: 8.7_
+
+- [x] 22. 检查点 - 确保 PC 前端功能正常
+  - 测试所有页面功能
+  - 如有问题请询问用户
+
+- [x] 23. 实现 PDA 前端 - 库存操作页面
+  - [x] 23.1 创建 PDA 库存操作入口页面
+    - 在 `frontend-pda/src/views/inventory/` 下创建 `index.vue`
+    - 实现功能入口列表（查询、拆箱、质量状态、冻结、报损、调拨、追溯）
+    - _需求: 10.1-10.8_
+  - [x] 23.2 实现 PDA 扫码查询页面
+    - 创建 `frontend-pda/src/views/inventory/query/index.vue`
+    - 实现扫码查询箱码信息
+    - 实现箱码详情展示
+    - _需求: 10.1_
+  - [x] 23.3 实现 PDA 扫码拆箱页面
+    - 创建 `frontend-pda/src/views/inventory/split/index.vue`
+    - 实现扫码选择箱码
+    - 实现输入拆出数量
+    - 实现拆箱确认
+    - _需求: 10.2_
+  - [x] 23.4 实现 PDA 质量状态修改页面
+    - 创建 `frontend-pda/src/views/inventory/quality/index.vue`
+    - 实现扫码选择箱码
+    - 实现质量状态选择
+    - 实现原因输入
+    - _需求: 10.3_
+  - [x] 23.5 实现 PDA 冻结/解冻页面
+    - 创建 `frontend-pda/src/views/inventory/freeze/index.vue`
+    - 实现扫码选择箱码
+    - 实现冻结/解冻操作
+    - 实现原因输入
+    - _需求: 10.4_
+  - [x] 23.6 实现 PDA 报损页面
+    - 创建 `frontend-pda/src/views/inventory/scrap/index.vue`
+    - 实现扫码添加箱码到报损单
+    - 实现报损原因选择
+    - 实现确认报损
+    - _需求: 10.5_
+  - [x] 23.7 实现 PDA 调拨页面
+    - 创建 `frontend-pda/src/views/inventory/transfer/index.vue`
+    - 实现扫码选择箱码
+    - 实现扫码选择目标库位
+    - 实现确认调拨
+    - _需求: 10.6_
+  - [x] 23.8 实现 PDA 追溯查询页面
+    - 创建 `frontend-pda/src/views/inventory/trace/index.vue`
+    - 实现扫码查询箱码追溯
+    - 实现流转时间线展示
+    - _需求: 10.7_
+  - [x] 23.9 实现 PDA 操作反馈
+    - 实现扫码成功/失败的语音提示
+    - 实现震动反馈
+    - _需求: 10.8_
+
+- [x] 24. 最终检查点 - 确保所有功能正常
+  - 运行所有测试
+  - 测试 PC 端和 PDA 端功能
+  - 如有问题请询问用户
+
+## 备注
+
+- 标记 `*` 的任务为可选任务（属性测试），可根据时间安排选择性实现
+- 每个任务都引用了对应的需求编号，便于追溯
+- 属性测试使用 `gopter` 库，每个测试运行至少100次迭代
