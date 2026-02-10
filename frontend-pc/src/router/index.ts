@@ -59,6 +59,56 @@ const authRoutes: RouteRecordRaw[] = [
         name: 'Customer',
         component: () => import('@/views/basic/customer/index.vue'),
         meta: { title: '客户管理', icon: 'User', permission: 'basic:customer' }
+      },
+      {
+        path: 'material-category',
+        name: 'MaterialCategory',
+        component: () => import('@/views/basic/material-category/index.vue'),
+        meta: { title: '物料类别', icon: 'FolderOpened', permission: 'basic:material-category' }
+      },
+      {
+        path: 'paper-type',
+        name: 'PaperType',
+        component: () => import('@/views/basic/paper-type/index.vue'),
+        meta: { title: '纸质管理', icon: 'Document', permission: 'basic:paper-type' }
+      }
+    ]
+  },
+  {
+    path: '/erp',
+    component: Layout,
+    redirect: '/erp/supplier',
+    meta: { title: 'ERP基础数据', icon: 'DataBoard', permission: 'erp' },
+    children: [
+      {
+        path: 'supplier',
+        name: 'Supplier',
+        component: () => import('@/views/erp/supplier/index.vue'),
+        meta: { title: '供应商管理', icon: 'OfficeBuilding', permission: 'erp:supplier' }
+      },
+      {
+        path: 'material',
+        name: 'Material',
+        component: () => import('@/views/erp/material/index.vue'),
+        meta: { title: '物料管理', icon: 'Goods', permission: 'erp:material' }
+      },
+      {
+        path: 'unit',
+        name: 'Unit',
+        component: () => import('@/views/erp/unit/index.vue'),
+        meta: { title: '计量单位', icon: 'Scale', permission: 'erp:unit' }
+      },
+      {
+        path: 'process',
+        name: 'Process',
+        component: () => import('@/views/erp/process/index.vue'),
+        meta: { title: '工序管理', icon: 'Operation', permission: 'erp:process' }
+      },
+      {
+        path: 'equipment',
+        name: 'Equipment',
+        component: () => import('@/views/erp/equipment/index.vue'),
+        meta: { title: '设备管理', icon: 'Monitor', permission: 'erp:equipment' }
       }
     ]
   },
@@ -195,6 +245,12 @@ const authRoutes: RouteRecordRaw[] = [
         name: 'Log',
         component: () => import('@/views/system/log/index.vue'),
         meta: { title: '操作日志', icon: 'Notebook', permission: 'system:log' }
+      },
+      {
+        path: 'dictionary',
+        name: 'Dictionary',
+        component: () => import('@/views/system/dictionary/index.vue'),
+        meta: { title: '数据字典', icon: 'Collection', permission: 'system:dictionary' }
       }
     ]
   }

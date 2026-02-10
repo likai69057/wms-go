@@ -47,6 +47,14 @@ func SetupRouter() *gin.Engine {
 	smartMergeHandler := handler.NewSmartMergeHandler()
 	scanSessionHandler := handler.NewScanSessionHandler()
 	inventoryHandler := handler.NewInventoryHandler()
+	supplierHandler := handler.NewSupplierHandler()
+	materialHandler := handler.NewMaterialHandler()
+	unitHandler := handler.NewUnitHandler()
+	processHandler := handler.NewProcessHandler()
+	equipmentHandler := handler.NewEquipmentHandler()
+	dictionaryHandler := handler.NewDictionaryHandler()
+	materialCategoryHandler := handler.NewMaterialCategoryHandler()
+	paperTypeHandler := handler.NewPaperTypeHandler()
 
 	// API v1 routes
 	v1 := r.Group("/api")
@@ -168,6 +176,69 @@ func SetupRouter() *gin.Engine {
 				customers.GET("/:id", customerHandler.Get)
 				customers.PUT("/:id", customerHandler.Update)
 				customers.DELETE("/:id", customerHandler.Delete)
+			}
+
+			// Supplier routes (ERP Requirements 1.1-1.10)
+			suppliers := protected.Group("/suppliers")
+			{
+				suppliers.GET("", supplierHandler.List)
+				suppliers.GET("/options", supplierHandler.GetOptions)
+				suppliers.POST("", supplierHandler.Create)
+				suppliers.GET("/:id", supplierHandler.Get)
+				suppliers.PUT("/:id", supplierHandler.Update)
+				suppliers.DELETE("/:id", supplierHandler.Delete)
+				suppliers.GET("/:id/stats", supplierHandler.GetStats)
+			}
+
+			// Material routes (ERP Requirements 2.1-2.9)
+			materials := protected.Group("/materials")
+			{
+				materials.GET("", materialHandler.List)
+				materials.GET("/options", materialHandler.GetOptions)
+				materials.GET("/categories", materialHandler.GetCategories)
+				materials.POST("/calculate-ream-weight", materialHandler.CalculatePaperReamWeight)
+				materials.POST("", materialHandler.Create)
+				materials.GET("/:id", materialHandler.Get)
+				materials.PUT("/:id", materialHandler.Update)
+				materials.DELETE("/:id", materialHandler.Delete)
+			}
+
+			// Unit routes (ERP Requirements 3.1-3.6)
+			units := protected.Group("/units")
+			{
+				units.GET("", unitHandler.List)
+				units.GET("/options", unitHandler.GetOptions)
+				units.POST("", unitHandler.Create)
+				units.GET("/conversions", unitHandler.ListConversions)
+				units.POST("/conversions", unitHandler.CreateConversion)
+				units.POST("/convert", unitHandler.Convert)
+				units.GET("/:id", unitHandler.Get)
+				units.PUT("/:id", unitHandler.Update)
+				units.DELETE("/:id", unitHandler.Delete)
+			}
+
+			// Process routes (ERP Requirements 4.1-4.10)
+			processes := protected.Group("/processes")
+			{
+				processes.GET("", processHandler.List)
+				processes.GET("/options", processHandler.GetOptions)
+				processes.POST("", processHandler.Create)
+				processes.GET("/:id", processHandler.Get)
+				processes.PUT("/:id", processHandler.Update)
+				processes.DELETE("/:id", processHandler.Delete)
+			}
+
+			// Equipment routes (ERP Requirements 5.1-5.9)
+			equipments := protected.Group("/equipments")
+			{
+				equipments.GET("", equipmentHandler.List)
+				equipments.GET("/options", equipmentHandler.GetOptions)
+				equipments.POST("", equipmentHandler.Create)
+				equipments.GET("/:id", equipmentHandler.Get)
+				equipments.PUT("/:id", equipmentHandler.Update)
+				equipments.DELETE("/:id", equipmentHandler.Delete)
+				equipments.GET("/:id/maintenance", equipmentHandler.GetMaintenanceRecords)
+				equipments.POST("/:id/maintenance", equipmentHandler.CreateMaintenanceRecord)
 			}
 
 			// Sales order routes (Requirements 5.1-5.9)
@@ -380,6 +451,57 @@ func SetupRouter() *gin.Engine {
 				inventory.GET("/warning/stats", inventoryHandler.GetWarningStats)
 				inventory.POST("/warning/safety", inventoryHandler.SetSafetyStock)
 				inventory.GET("/warning/export", inventoryHandler.ExportWarningReport)
+			}
+
+			// Dictionary management routes (Requirements 4.1-4.4)
+			dictionaries := protected.Group("/dictionaries")
+			{
+				// Dictionary Type APIs
+				types := dictionaries.Group("/types")
+				{
+					types.GET("", dictionaryHandler.ListTypes)
+					types.POST("", dictionaryHandler.CreateType)
+					types.PUT("/:id", dictionaryHandler.UpdateType)
+					types.DELETE("/:id", dictionaryHandler.DeleteType)
+				}
+
+				// Dictionary Item APIs
+				items := dictionaries.Group("/items")
+				{
+					items.GET("", dictionaryHandler.ListItems)
+					items.POST("", dictionaryHandler.CreateItem)
+					items.PUT("/:id", dictionaryHandler.UpdateItem)
+					items.DELETE("/:id", dictionaryHandler.DeleteItem)
+					items.PUT("/:id/toggle-status", dictionaryHandler.ToggleItemStatus)
+				}
+
+				// Options API (for dropdowns)
+				dictionaries.GET("/options/:typeCode", dictionaryHandler.GetOptions)
+			}
+
+			// Material category routes (Requirements 9.1-9.7)
+			materialCategories := protected.Group("/material-categories")
+			{
+				materialCategories.GET("/tree", materialCategoryHandler.GetTree)
+				materialCategories.GET("/options", materialCategoryHandler.GetOptions)
+				materialCategories.POST("", materialCategoryHandler.CreateCategory)
+				materialCategories.GET("/:id", materialCategoryHandler.GetCategory)
+				materialCategories.GET("/:id/children", materialCategoryHandler.GetChildren)
+				materialCategories.PUT("/:id", materialCategoryHandler.UpdateCategory)
+				materialCategories.DELETE("/:id", materialCategoryHandler.DeleteCategory)
+				materialCategories.PUT("/:id/move", materialCategoryHandler.MoveCategory)
+				materialCategories.PUT("/:id/status", materialCategoryHandler.ToggleStatus)
+			}
+
+			// Paper type routes
+			paperTypes := protected.Group("/paper-types")
+			{
+				paperTypes.GET("", paperTypeHandler.ListPaperTypes)
+				paperTypes.GET("/options", paperTypeHandler.GetOptions)
+				paperTypes.POST("", paperTypeHandler.CreatePaperType)
+				paperTypes.GET("/:id", paperTypeHandler.GetPaperType)
+				paperTypes.PUT("/:id", paperTypeHandler.UpdatePaperType)
+				paperTypes.DELETE("/:id", paperTypeHandler.DeletePaperType)
 			}
 		}
 	}

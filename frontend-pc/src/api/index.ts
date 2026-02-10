@@ -7,6 +7,9 @@ export * from './warehouse'
 export * from './location'
 export * from './customer'
 export * from './inventory'
+export * from './dictionary'
+export * from './materialCategory'
+export * from './paperType'
 
 import { request } from '@/utils/request'
 
